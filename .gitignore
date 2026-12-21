@@ -1,0 +1,10 @@
+# Build output
+dist/
+*.exe
+*.pdb
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.vs/
+.vscode/
