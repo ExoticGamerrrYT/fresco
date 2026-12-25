@@ -146,6 +146,10 @@ namespace Fresco
                 "Stops showing recently opened files in Start, File Explorer and taskbar jump lists.",
                 CU(Adv, "Start_TrackDocs", 0)));
 
+            list.Add(T("fe.frequent", CatExplorer, "No recent folders in the sidebar",
+                "Stops File Explorer from adding folders you use often to the sidebar (Quick access). Pinned folders stay.",
+                CU(@"Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowFrequent", 0)));
+
             var ctxMenu = T("fe.classicmenu", CatExplorer, "Classic right-click menu",
                 "Brings back the full context menu, without the extra \"Show more options\" click.",
                 CU(@"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", "", ""),

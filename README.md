@@ -82,7 +82,7 @@ Microsoft Edge is intentionally not offered.
 | Area | Tweaks |
 | --- | --- |
 | **Artificial intelligence** | Turn off Copilot (policy, taskbar button, nudges, "Ask Copilot" menu) · Recall and Click to Do · AI agent and AI page in Settings · Bing/web/Copilot results in Search · AI in Paint · AI in Notepad · Copilot in Edge |
-| **File Explorer** | Show file extensions · Show hidden files (not protected system files) · Remove Home and Gallery from the sidebar · Open to This PC · No recent items in Explorer and jump lists · Classic right-click menu |
+| **File Explorer** | Show file extensions · Show hidden files (not protected system files) · Remove Home and Gallery from the sidebar · Open to This PC · No recent items in Explorer and jump lists · No recent folders in the sidebar · Classic right-click menu |
 | **Start menu** | Unpin everything · Settings icon next to the power button · All apps as a list · Remove the Recent section · Hide most used apps · No account notifications · Hide name and picture |
 | **Taskbar** | Unpin everything · Align left · Hide Search · Hide Task View · Hide Resume · Remove Widgets · End task on right-click · Always show the notification bell · Battery percentage |
 | **Look & feel** | Dark mode · Desktop wallpaper · Lock screen picture · No fun facts/tips on the lock screen · Alt + Tab without browser tabs |
