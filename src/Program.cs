@@ -7,8 +7,8 @@ using System.Windows;
 [assembly: System.Reflection.AssemblyTitle("Fresco")]
 [assembly: System.Reflection.AssemblyProduct("Fresco")]
 [assembly: System.Reflection.AssemblyDescription("Debloat and configure a fresh Windows install")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
 
 namespace Fresco
 {
@@ -50,7 +50,7 @@ namespace Fresco
 
     internal static class Program
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
 
         [STAThread]
         public static int Main(string[] args)

@@ -124,7 +124,13 @@ namespace Fresco
                         "  $pv=@($prov | Where-Object { $_.DisplayName -eq $n })\n" +
                         "  if($pk.Count -eq 0 -and $pv.Count -eq 0){ \"SKIP|$n|not installed\"; continue }\n" +
                         "  foreach($p in $pk){ try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop; \"OK|$n|removed\" } catch { \"ERR|$n|$($_.Exception.Message)\" } }\n" +
-                        "  foreach($p in $pv){ try { $null=Remove-AppxProvisionedPackage -Online -AllUsers -PackageName $p.PackageName -ErrorAction Stop; \"OK|$n|deprovisioned\" } catch { \"ERR|$n|$($_.Exception.Message)\" } }\n" +
+                        "  foreach($p in $pv){ try { $null=Remove-AppxProvisionedPackage -Online -AllUsers -PackageName $p.PackageName -ErrorAction Stop; \"OK|$n|deprovisioned\" } catch {\n" +
+                        // Removing the app for all users can already deprovision it, and then this step fails with
+                        // "path not found". Only report an error if the package is still there (or we can't tell).
+                        "    $msg=$_.Exception.Message\n" +
+                        "    try { $left=@(Get-AppxProvisionedPackage -Online -ErrorAction Stop | Where-Object { $_.PackageName -eq $p.PackageName }).Count } catch { $left=1 }\n" +
+                        "    if($left -eq 0){ \"OK|$n|deprovisioned\" } else { \"ERR|$n|$msg\" }\n" +
+                        "  } }\n" +
                         "}";
                     try
                     {
