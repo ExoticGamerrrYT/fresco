@@ -132,7 +132,11 @@ namespace Fresco
 
         /// <summary>Apps that will actually be removed: selected and present on this PC.</summary>
         public List<AppEntry> EffectiveApps { get { return Apps.Where(a => a.IsSelected && (a.Installed || _showNotInstalled)).ToList(); } }
-        public List<Tweak> EffectiveTweaks { get { return Tweaks.Where(t => t.IsSelected).ToList(); } }
+        public List<Tweak> EffectiveTweaks { get
+            {
+                bool removingBar = EffectiveApps.Any(a => a.Id == "Microsoft.XboxGamingOverlay");
+                return Tweaks.Where(t => t.IsSelected || (removingBar && t.Id == "notify.gamebar")).ToList();
+            } }
 
         public string Summary
         {

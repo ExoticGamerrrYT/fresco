@@ -193,7 +193,72 @@ namespace Fresco
             Reg.Write(RegistryHive.LocalMachine, ExplorerPolicy, "SettingsPageVisibility", "hide:" + string.Join(";", pages), RegistryValueKind.String);
         }
 
+        private static IEnumerable<RegStep> GameBarSettings()
+        {
+            const RegistryHive user = RegistryHive.CurrentUser;
+            yield return new RegStep(user, @"System\GameConfigStore", "GameDVR_Enabled", 0, RegistryValueKind.DWord);
+            yield return new RegStep(user, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, RegistryValueKind.DWord);
+            string command = "\"" + Path.Combine(Environment.SystemDirectory, "rundll32.exe") + "\"";
+            foreach (string protocol in new[] { "ms-gamebar", "ms-gamingoverlay" })
+            {
+                string key = @"Software\Classes\" + protocol;
+                if (protocol == "ms-gamebar")
+                    yield return new RegStep(user, key, "", "URL:" + protocol, RegistryValueKind.String);
+                yield return new RegStep(user, key, "URL Protocol", "", RegistryValueKind.String);
+                yield return new RegStep(user, key + @"\shell\open\command", "", command, RegistryValueKind.String);
+            }
+        }
+
+        public static bool? GameBarSilenced() { return GameBarSettings().All(s => s.Check() == true); }
+
+        public static void SilenceGameBar(RunContext ctx)
+        {
+            int rc = PowerShell("$ErrorActionPreference='Stop'; if (Get-AppxPackage -Name Microsoft.XboxGamingOverlay) { exit 10 }", null, 30000);
+            if (rc == 10)
+            {
+                ctx.Log(LogKind.Warn, "Game Bar is still installed. Skipping protocol and capture changes.");
+                return;
+            }
+            if (rc != 0) throw new InvalidOperationException("Could not verify Game Bar removal.");
+            foreach (var step in GameBarSettings()) step.Apply(ctx);
+            Native.SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // SHCNE_ASSOCCHANGED
+        }
+
         // ------------------------------------------------------------ power
+        private static readonly Guid DesktopPlan = new Guid("38c5542f-87ed-491b-8699-7ef7d0acfa45");
+        private static readonly Guid DisplayGroup = new Guid(TweakCatalog.SubVideo);
+        private static readonly Guid DisplayTimeout = new Guid(TweakCatalog.VideoIdle);
+        private static readonly Guid SleepGroup = new Guid(TweakCatalog.SubSleep);
+        private static readonly Guid SleepTimeout = new Guid(TweakCatalog.StandbyIdle);
+        private static readonly Guid ButtonGroup = new Guid(TweakCatalog.SubButtons);
+        private static readonly Guid ButtonAction = new Guid(TweakCatalog.PowerButton);
+
+        public static bool? IsDesktop()
+        {
+            uint v;
+            return Native.GetActivePowerScheme() == DesktopPlan &&
+                Native.TryReadPowerValue(DesktopPlan, DisplayGroup, DisplayTimeout, true, out v) && v == 10800 &&
+                Native.TryReadPowerValue(DesktopPlan, SleepGroup, SleepTimeout, true, out v) && v == 0 &&
+                Native.TryReadPowerValue(DesktopPlan, ButtonGroup, ButtonAction, true, out v) && v == 0;
+        }
+
+        public static void SetDesktop(RunContext ctx)
+        {
+            string exe = Path.Combine(Environment.SystemDirectory, "powercfg.exe");
+            if (!Reg.KeyExists(RegistryHive.LocalMachine, SchemesKey + "\\" + DesktopPlan))
+            {
+                if (Run(exe, "/duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 " + DesktopPlan, null, 15000) != 0)
+                    throw new InvalidOperationException("Windows could not create the Ultimate Performance plan.");
+            }
+            if (Run(exe, "/changename " + DesktopPlan + " \"Fresco Desktop\"", null, 15000) != 0)
+                throw new InvalidOperationException("Could not name the desktop plan.");
+            Native.WritePowerValue(DesktopPlan, DisplayGroup, DisplayTimeout, true, 10800);
+            Native.WritePowerValue(DesktopPlan, SleepGroup, SleepTimeout, true, 0);
+            Native.WritePowerValue(DesktopPlan, ButtonGroup, ButtonAction, true, 0);
+            Native.SetActivePowerScheme(DesktopPlan);
+            if (IsDesktop() != true) throw new InvalidOperationException("Desktop plan verification failed.");
+        }
+
 
         public static readonly Guid BalancedPlan = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e");
         private const string SchemesKey = @"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes";

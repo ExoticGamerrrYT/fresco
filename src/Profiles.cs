@@ -73,8 +73,8 @@ namespace Fresco
             var recommendedApps = apps.Where(a => a.Recommended && !a.Risky).Select(a => a.Id).ToList();
             return new List<Profile>
             {
-                new Profile { Name = "Desktop", Apps = recommendedApps, Tweaks = tweaks.Where(t => !t.LaptopOnly).Select(t => t.Id).ToList() },
-                new Profile { Name = "Laptop", Apps = recommendedApps, Tweaks = tweaks.Select(t => t.Id).ToList() },
+                new Profile { Name = "Desktop", Apps = recommendedApps, Tweaks = tweaks.Where(t => !t.LaptopOnly && t.Id != "notify.gamebar").Select(t => t.Id).ToList() },
+                new Profile { Name = "Laptop", Apps = recommendedApps, Tweaks = tweaks.Where(t => t.Id != "power.desktop" && t.Id != "notify.gamebar").Select(t => t.Id).ToList() },
             };
         }
 

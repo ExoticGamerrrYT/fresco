@@ -98,7 +98,7 @@ namespace Fresco
 
             // Gaming & media
             l.Add(A(GGaming, "Xbox app", "Xbox app and console companion.", false, "Microsoft.GamingApp", "Microsoft.XboxApp"));
-            l.Add(A(GGaming, "Game Bar", "Win + G overlay, captures and performance widgets.", false, "Microsoft.XboxGamingOverlay", "Microsoft.XboxGameOverlay"));
+            l.Add(A(GGaming, "Game Bar", "Win + G overlay, captures and performance widgets. Removal also silences missing Game Bar prompts for this user.", false, "Microsoft.XboxGamingOverlay", "Microsoft.XboxGameOverlay"));
             var xboxCore = A(GGaming, "Xbox services", "Sign-in, speech and in-game services some games need.", false,
                 "Microsoft.XboxIdentityProvider", "Microsoft.Xbox.TCUI", "Microsoft.XboxSpeechToTextOverlay");
             xboxCore.Risky = true;

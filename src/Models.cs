@@ -90,6 +90,11 @@ namespace Fresco
         public List<Step> Steps { get; private set; }
         public bool RestartExplorer { get; set; }
         public bool NeedsReboot { get; set; }
+        private static readonly bool OnLaptop = SystemInfo.HasBattery();
+        public bool IncludeInBulk
+        {
+            get { return Recommended && (Category != TweakCatalog.CatPower || LaptopOnly == OnLaptop); }
+        }
         public bool LaptopOnly { get; set; }
         /// <summary>Optional manual follow-up shown after applying (for things Windows does not expose).</summary>
         public FollowUp FollowUp { get; set; }
@@ -205,13 +210,15 @@ namespace Fresco
         {
             get { var shown = Shown.ToList(); return shown.Count(i => i.IsSelected) + " of " + shown.Count + " selected"; }
         }
-        public string ToggleText { get { return Shown.Any() && Shown.All(i => i.IsSelected) ? "Select none" : "Select all"; } }
+        private IEnumerable<Selectable> BulkItems { get { return Shown.Where(i => !(i is Tweak) || ((Tweak)i).IncludeInBulk || i.IsSelected); } }
+        public string ToggleText { get { return BulkItems.Any() && BulkItems.All(i => i.IsSelected) ? "Select none" : "Select all"; } }
         public Visibility GroupVis { get { return Vis(Shown.Any()); } }
 
         private void ToggleAll()
         {
-            bool target = !Shown.All(i => i.IsSelected);
-            foreach (var i in Shown.ToList()) i.IsSelected = target;
+            bool target = !BulkItems.All(i => i.IsSelected);
+            foreach (var i in BulkItems.ToList())
+                if (!target || !(i is Tweak) || ((Tweak)i).IncludeInBulk) i.IsSelected = target;
         }
 
         public void Refresh() { Raise("CountText", "ToggleText", "GroupVis"); }

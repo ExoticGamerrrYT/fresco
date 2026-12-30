@@ -81,7 +81,14 @@ namespace Fresco
             }
             _vm.Apps.AddRange(apps);
 
-            Selectable.SelectionChanged += (s, e) => _vm.UpdateSummary();
+            Selectable.SelectionChanged += (s, e) =>
+            {
+                var selected = s as Tweak;
+                if (selected != null && selected.IsSelected && selected.Category == TweakCatalog.CatPower)
+                    foreach (var other in tweaks.Where(t => t.Category == TweakCatalog.CatPower && t.LaptopOnly != selected.LaptopOnly))
+                        other.IsSelected = false;
+                _vm.UpdateSummary();
+            };
 
             // Default wallpapers: a "wallpapers" folder next to the exe with desktop.* / lockscreen.*
             string wp = Path.Combine(Profiles.AppDir, "wallpapers");
@@ -147,7 +154,7 @@ namespace Fresco
             Find<Button>("SmartBtn").Click += (s, e) =>
             {
                 if (_vm.Page == Page.Apps) foreach (var a in _vm.Apps.Where(a => a.IsShown)) a.IsSelected = a.Recommended && !a.Risky;
-                else foreach (var t in _vm.Tweaks.Where(t => t.IsShown)) t.IsSelected = t.State != ApplyState.Applied;
+                else foreach (var t in _vm.Tweaks.Where(t => t.IsShown)) t.IsSelected = t.IncludeInBulk && t.State != ApplyState.Applied;
             };
             Find<Button>("AllBtn").Click += (s, e) => SetAll(true);
             Find<Button>("NoneBtn").Click += (s, e) => SetAll(false);
@@ -187,7 +194,7 @@ namespace Fresco
         private void SetAll(bool value)
         {
             if (_vm.Page == Page.Apps) foreach (var a in _vm.Apps.Where(a => a.IsShown)) a.IsSelected = value;
-            else foreach (var t in _vm.Tweaks.Where(t => t.IsShown)) t.IsSelected = value;
+            else foreach (var t in _vm.Tweaks.Where(t => t.IsShown)) t.IsSelected = value && t.IncludeInBulk;
         }
 
         /// <summary>Responsive layout: narrow sidebar and 1–4 card columns depending on width.</summary>

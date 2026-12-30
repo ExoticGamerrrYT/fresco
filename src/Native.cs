@@ -36,6 +36,9 @@ namespace Fresco
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+        [DllImport("shell32.dll")]
+        internal static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
+
         // ---- Power management (powrprof.dll) ----
 
         [DllImport("powrprof.dll")]

@@ -16,13 +16,13 @@ namespace Fresco
         private const string Copilot = @"Software\Policies\Microsoft\Windows\WindowsCopilot";
 
         // Power GUIDs (see `powercfg /aliases`)
-        private const string SubVideo = "7516b95f-f776-4464-8c53-06167f40cc99";
-        private const string VideoIdle = "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e";
-        private const string SubSleep = "238c9fa8-0aad-41ed-83f4-97be242c8f20";
-        private const string StandbyIdle = "29f6c1db-86da-48c5-9fdb-f2b67b1f44da";
-        private const string SubButtons = "4f971e89-eebd-4455-a8de-9e59040e7347";
+        internal const string SubVideo = "7516b95f-f776-4464-8c53-06167f40cc99";
+        internal const string VideoIdle = "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e";
+        internal const string SubSleep = "238c9fa8-0aad-41ed-83f4-97be242c8f20";
+        internal const string StandbyIdle = "29f6c1db-86da-48c5-9fdb-f2b67b1f44da";
+        internal const string SubButtons = "4f971e89-eebd-4455-a8de-9e59040e7347";
         private const string LidAction = "5ca83367-6e45-459f-a27b-476b1d01c936";
-        private const string PowerButton = "7648efa3-dd9c-4e3e-b566-50f929386280";
+        internal const string PowerButton = "7648efa3-dd9c-4e3e-b566-50f929386280";
         private const string SleepButton = "96996bc0-ad50-47ec-923b-6f41874dd9eb";
         private const string SubSaver = "de830923-a562-41af-a086-e3a2c6bad2da";
         private const string SaverThreshold = "e69653ca-cf7f-4f05-aa73-cb833fa90ad4";
@@ -278,7 +278,20 @@ namespace Fresco
             dnd.FollowUp = new FollowUp("Notifications: expand \"Turn on do not disturb automatically\" and untick every rule.", "ms-settings:notifications");
             list.Add(dnd);
 
+            var prompts = T("notify.gamebar", CatNotify, "Silence missing Xbox Game Bar prompts",
+                "After removing Game Bar, disable captures and ignore ms-gamebar and ms-gamingoverlay links for this user, including Xbox controller requests.",
+                new ActionStep("Disable Game DVR and ignore both Game Bar protocols if Game Bar is absent",
+                    SystemActions.SilenceGameBar, SystemActions.GameBarSilenced, false));
+            prompts.Recommended = false;
+            list.Add(prompts);
+
             // ---------------------------------------------------------------- Power
+            var desktop = T("power.desktop", CatPower, "Desktop: Ultimate Performance",
+                "On AC power, turn off the display after 3 hours, never sleep and ignore the power button. Uses more energy.",
+                new ActionStep("Activate Fresco Desktop (Ultimate Performance), display 10800 s, sleep never, power button do nothing",
+                    SystemActions.SetDesktop, SystemActions.IsDesktop, true));
+            list.Add(desktop);
+            int laptopStart = list.Count;
             list.Add(T("power.balanced", CatPower, "Balanced power plan and power mode",
                 "Balanced plan, and Balanced power mode both plugged in and on battery.",
                 new ActionStep("Power  activate the Balanced plan and power mode", SystemActions.SetBalanced, SystemActions.IsBalanced, true)));
@@ -296,6 +309,8 @@ namespace Fresco
                 new PowerStep("Power button action (1 = sleep)", SubButtons, PowerButton, 1, 1),
                 new PowerStep("Sleep button action (1 = sleep)", SubButtons, SleepButton, 1, 1),
                 new PowerStep("Lid close action (1 = sleep)", SubButtons, LidAction, 1, 1)));
+
+            for (int i = laptopStart; i < list.Count; i++) list[i].LaptopOnly = true;
 
             var saver = T("power.saver", CatPower, "Energy saver at 30 %",
                 "Energy saver turns on automatically when the battery drops to 30 %.",

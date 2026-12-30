@@ -7,8 +7,8 @@ using System.Windows;
 [assembly: System.Reflection.AssemblyTitle("Fresco")]
 [assembly: System.Reflection.AssemblyProduct("Fresco")]
 [assembly: System.Reflection.AssemblyDescription("Debloat and configure a fresh Windows install")]
-[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 namespace Fresco
 {
@@ -50,7 +50,7 @@ namespace Fresco
 
     internal static class Program
     {
-        public const string Version = "1.1.1";
+        public const string Version = "1.2.0";
 
         [STAThread]
         public static int Main(string[] args)
@@ -102,6 +102,25 @@ namespace Fresco
             foreach (var dup in apps.SelectMany(a => a.Packages).GroupBy(p => p.ToLowerInvariant()).Where(g => g.Count() > 1)) { problems++; sb.AppendLine("DUPLICATE package " + dup.Key); }
             foreach (var t in tweaks.Where(t => !TweakCatalog.Categories.Any(c => c[0] == t.Category))) { problems++; sb.AppendLine("UNKNOWN category for " + t.Id); }
             foreach (var a in apps.Where(a => !AppCatalog.Groups.Any(g => g[0] == a.Tag))) { problems++; sb.AppendLine("UNKNOWN group for " + a.Id); }
+
+            var presets = Profiles.Presets(apps, tweaks);
+            var desktop = presets.Single(p => p.Name == "Desktop").Tweaks;
+            var laptop = presets.Single(p => p.Name == "Laptop").Tweaks;
+            if (!desktop.Contains("power.desktop") || desktop.Any(id => id.StartsWith("power.") && id != "power.desktop") ||
+                laptop.Contains("power.desktop") || !laptop.Contains("power.balanced") ||
+                presets.Any(p => p.Tweaks.Contains("notify.gamebar")))
+            {
+                problems++;
+                sb.AppendLine("Unexpected power or Game Bar preset selection.");
+            }
+            var vm = new MainViewModel();
+            vm.Tweaks.AddRange(tweaks);
+            var bar = apps.Single(a => a.Id == "Microsoft.XboxGamingOverlay");
+            vm.Apps.Add(bar);
+            bar.Installed = bar.IsSelected = true;
+            if (vm.EffectiveTweaks.Count != 1 || vm.EffectiveTweaks[0].Id != "notify.gamebar") { problems++; sb.AppendLine("Missing Game Bar fix."); }
+            bar.IsSelected = bar.Installed = false;
+            if (vm.EffectiveTweaks.Any()) { problems++; sb.AppendLine("Unexpected automatic tweak."); }
 
             sb.AppendLine("== Tweaks: current state on this PC (read-only) ==");
             foreach (var t in tweaks)

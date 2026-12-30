@@ -37,7 +37,7 @@ Fresco does it in a minute, and lets you keep a different selection per machine 
 
 ### Profiles
 
-Two presets are built in: **Desktop** (everything except laptop-only tweaks) and **Laptop** (everything).
+Two presets are built in: **Desktop** uses a dedicated Ultimate Performance plan. **Laptop** keeps Balanced and the battery settings.
 Click **Save current selection** to store your own as `profiles\<name>.json` next to `Fresco.exe`.
 On start, Fresco loads your first saved profile, or the preset that matches the PC (battery = laptop).
 
@@ -86,8 +86,8 @@ Microsoft Edge is intentionally not offered.
 | **Start menu** | Unpin everything · Settings icon next to the power button · All apps as a list · Remove the Recent section · Hide most used apps · No account notifications · Hide name and picture |
 | **Taskbar** | Unpin everything · Align left · Hide Search · Hide Task View · Hide Resume · Remove Widgets · End task on right-click · Always show the notification bell · Battery percentage |
 | **Look & feel** | Dark mode · Desktop wallpaper · Lock screen picture · No fun facts/tips on the lock screen · Alt + Tab without browser tabs |
-| **Notifications** | Do Not Disturb off (plus a shortcut to untick the automatic rules, which Windows stores privately) |
-| **Power & battery** | Balanced plan and power mode · Screen off 1 h / 30 min · Sleep never / 2 h · Power button, sleep button and lid = sleep · Energy saver at 30 % · Lower brightness with energy saver · No content adaptive brightness |
+| **Notifications** | Removing Game Bar automatically disables captures and silences ms-gamebar and ms-gamingoverlay links for the current user. Select this fix separately if Game Bar is already gone. Do Not Disturb off (plus a shortcut to untick the automatic rules, which Windows stores privately) |
+| **Power & battery** | Desktop uses Ultimate Performance, display off after 3 h, no idle sleep and no power button action on AC. Laptop uses Balanced plan and power mode · Screen off 1 h / 30 min · Sleep never / 2 h · Power button, sleep button and lid = sleep · Energy saver at 30 % · Lower brightness with energy saver · No content adaptive brightness |
 | **System & input** | No UAC prompt for administrators · Clipboard history · No touchpad scroll acceleration · Hide Home in Settings |
 
 Every tweak lists its exact changes in simulation mode, and in [`src/TweakCatalog.cs`](src/TweakCatalog.cs).
